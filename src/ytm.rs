@@ -2354,6 +2354,10 @@ fn list_item(r: &Value) -> Option<Track> {
     }
     let track_nr = text(&r["index"]).and_then(|n| n.parse().ok());
     let stands_for = like_target(&r["menu"]).filter(|v| *v != id);
+    // TEMPORARY (unlinked artists debugging): a row whose artists came out with no links.
+    if !artists.is_empty() && artists.iter().all(|a| a.id.is_none()) {
+        log::info!("row with unlinked artists {id} {title:?}: artists {artists:?}, album {album:?}, raw: {r}");
+    }
     Some(Track { id, title, artists, album, duration, thumbs: thumbs(&r["thumbnail"]["musicThumbnailRenderer"]), track_nr, plays, music_video, video, explicit: explicit(&r["badges"]), stands_for })
 }
 
