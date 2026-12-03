@@ -778,6 +778,11 @@ fn album_song(mut t: Track, thumbs: &[Thumb], artists: &[Link], album: &Link) ->
     if t.artists.is_empty() {
         t.artists = artists.to_vec();
     }
+    // A row can name the album's artists without linking them ("Primate, Nersha" on a
+    // single): they're the header's, linked there.
+    for a in t.artists.iter_mut().filter(|a| a.id.is_none()) {
+        a.id = artists.iter().find(|h| h.name == a.name).and_then(|h| h.id.clone());
+    }
     t.album.get_or_insert_with(|| album.clone());
     t
 }
@@ -2543,6 +2548,16 @@ fn upload_page(run: &Value) -> Option<&'static str> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A single's rows can name its artists without linking them; the header links them.
+    #[test]
+    fn an_album_rows_unlinked_artists_get_the_headers_links() {
+        let link = |name: &str, id: Option<&str>| Link { name: name.into(), id: id.map(Into::into) };
+        let row = Track { id: "v".into(), artists: vec![link("Primate", None), link("Nersha", None), link("Guest", None)], ..Default::default() };
+        let header = [link("Primate", Some("UCp")), link("Nersha", Some("UCn"))];
+        let t = album_song(row, &[], &header, &link("Gravity", Some("MPRE")));
+        assert_eq!(t.artists, vec![link("Primate", Some("UCp")), link("Nersha", Some("UCn")), link("Guest", None)]);
+    }
 
     #[test]
     fn a_refused_add_offering_add_anyway_is_about_duplicates() {
