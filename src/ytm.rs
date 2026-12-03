@@ -1230,6 +1230,9 @@ fn parse_server_queue(v: &Value) -> Option<ServerQueue> {
         let Some(t) = panel_item(r) else { continue };
         if r["selected"].as_bool() == Some(true) {
             index = Some(tracks.len());
+            // TEMPORARY (unlinked artists debugging): the raw entry and what was read from it.
+            log::info!("server queue entry, raw: {r}");
+            log::info!("server queue entry, parsed: artists {:?}, album {:?}", t.artists, t.album);
         }
         tracks.push(t);
     }
